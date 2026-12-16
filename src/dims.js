@@ -60,7 +60,7 @@ export const DIMS = [
     label: "Alignment",
     unit: "px",
     ref: 1.0,
-    min: 0.08,
+    min: 0.2,
     max: 14,
     prompt: "Which label is off-center?",
     tag: (v) => `${fmt(v)} px off-center`,
@@ -82,7 +82,7 @@ export const DIMS = [
     label: "Spacing",
     unit: "px",
     ref: 1.5,
-    min: 0.15,
+    min: 0.25,
     max: 14,
     prompt: "Which row has uneven gaps?",
     tag: (v) => `${fmt(v)} px uneven`,
@@ -90,15 +90,17 @@ export const DIMS = [
     render(el, c, v) {
       const row = document.createElement("span");
       row.className = "s-row";
+      // Gaps are laid out on whole pixels; the odd gap is opened or closed with
+      // a transform so sub-pixel differences are actually drawn (anti-aliased)
+      // instead of being snapped away. The row is re-centred by half the delta.
+      const dv = v ? (c.dir < 0 && v < c.gap - 2 ? -v : v) : 0;
+      const gap = Math.round(c.gap);
       for (let i = 0; i < 3; i++) {
         const ic = document.createElement("span");
         ic.className = "s-ico";
         ic.style.background = c.tones[i];
-        if (i > 0) {
-          let g = c.gap;
-          if (v && i - 1 === c.which) g = c.dir < 0 && v < c.gap - 2 ? c.gap - v : c.gap + v;
-          ic.style.marginLeft = `${g}px`;
-        }
+        if (i > 0) ic.style.marginLeft = `${gap}px`;
+        if (dv) ic.style.transform = `translateX(${(i > c.which ? dv : 0) - dv / 2}px)`;
         row.append(ic);
       }
       el.append(row);
@@ -116,28 +118,23 @@ export const DIMS = [
     tag: (v) => `ΔE ${fmt(v)} off`,
     ctx: () => {
       // Pick a base well inside the sRGB gamut, then a random direction in OKLab.
-      for (let k = 0; k < 50; k++) {
-        const L = rand(0.5, 0.78), C = rand(0.05, 0.14), h = rand(0, Math.PI * 2);
+      // The odd swatch must be reachable at the largest delta without gamut
+      // clipping, so the label always matches what is drawn.
+      const D = 0.24;
+      for (let k = 0; k < 400; k++) {
+        const L = rand(0.5, 0.78), C = rand(0.03, 0.13), h = rand(0, Math.PI * 2);
         const a = C * Math.cos(h), b = C * Math.sin(h);
         if (!inGamut(L, a, b)) continue;
         const th = rand(0, Math.PI * 2), ph = rand(-0.9, 0.9);
         const dir = [Math.sin(ph), Math.cos(ph) * Math.cos(th), Math.cos(ph) * Math.sin(th)];
-        return { L, a, b, dir };
+        if (inGamut(L + dir[0] * D, a + dir[1] * D, b + dir[2] * D)) return { L, a, b, dir };
       }
-      return { L: 0.62, a: 0.05, b: 0.08, dir: [0.4, 0.6, 0.69] };
+      return { L: 0.6, a: 0.0, b: 0.0, dir: [1, 0, 0] };
     },
     render(el, c, v) {
       const d = v / 100; // ΔE in OKLab×100 units
       let L = c.L, a = c.a, b = c.b;
-      if (v) {
-        L += c.dir[0] * d; a += c.dir[1] * d; b += c.dir[2] * d;
-        // Stay in gamut by walking back toward the base if needed.
-        let t = 1;
-        while (!inGamut(L, a, b) && t > 0.05) {
-          t *= 0.9;
-          L = c.L - c.dir[0] * d * t; a = c.a - c.dir[1] * d * t; b = c.b - c.dir[2] * d * t;
-        }
-      }
+      if (v) { L += c.dir[0] * d; a += c.dir[1] * d; b += c.dir[2] * d; }
       const s = document.createElement("span");
       s.className = "s-chip";
       s.style.background = rgb(oklabToSrgb(L, a, b));
@@ -215,9 +212,9 @@ export function startMotion(root) {
   cancelAnimationFrame(raf);
   const dots = [...root.querySelectorAll(".s-dot")];
   if (!dots.length) return;
-  const widths = dots.map((d) => d.parentElement.clientWidth - d.offsetWidth);
   const t0 = performance.now();
   const frame = (now) => {
+    const widths = dots.map((d) => d.parentElement.clientWidth - d.offsetWidth);
     for (let i = 0; i < dots.length; i++) {
       const t = now - t0 - Number(dots[i].dataset.lag);
       const p = (1 - Math.cos((2 * Math.PI * t) / PERIOD)) / 2;

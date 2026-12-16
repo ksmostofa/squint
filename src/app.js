@@ -10,7 +10,7 @@ const CHART_SIZES = [64, 50, 40, 31, 24, 19];
 const RX = {
   align: "Turn on a layout grid. ‘Looks centered’ is not a measurement.",
   space: "Use a 4px spacing scale. Your eyes will not save you here.",
-  color: "Pick colours from tokens, never by eye.",
+  color: "Pick colors from tokens, never by eye.",
   size: "Stick to a type scale. Your eyes round everything to ‘fine’.",
   tilt: "Review rotations at 400% zoom before shipping.",
   time: "Slow every animation down 10× before you sign it off.",
@@ -56,6 +56,16 @@ function toast(msg) {
   clearTimeout(toast.h);
   toast.h = setTimeout(() => t.classList.remove("show"), 2200);
 }
+// Names travel in links, so treat them as hostile: strip control, bidi and
+// zero-width characters, cut by code point (never split an emoji), and fall
+// back to nothing if only invisible characters were left.
+export function cleanName(raw) {
+  const s = String(raw || "")
+    .replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2069\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  return Array.from(s).slice(0, 24).join("").trim();
+}
 function ratioOf(thresholds) {
   const logs = DIMS.map((d) => Math.log(thresholds[d.key] / d.ref));
   return Math.exp(logs.reduce((a, b) => a + b, 0) / logs.length);
@@ -74,7 +84,7 @@ function readRival() {
     const v = Number.parseFloat(q.get(d.code) ?? "");
     if (Number.isFinite(v) && v >= d.min / 2 && v <= d.max * 2) { th[d.key] = v; n++; }
   }
-  const name = (q.get("n") || "").replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 24);
+  const name = cleanName(q.get("n"));
   return { grade: g, thresholds: n === DIMS.length ? th : null, name };
 }
 
@@ -86,6 +96,13 @@ function showRivalBanner() {
   s.textContent = `${who} scored ${gradeText(rival.grade)}`;
   els.challenge.append(s, document.createTextNode(` (${rival.grade.title}). Your exam starts right here. Beat it.`));
   els.challenge.hidden = false;
+  document.body.classList.add("has-rival");
+  // Short landscape screens: the banner moves under the headline so the
+  // tiles keep the full height of the right-hand column.
+  const mq = matchMedia("(max-height: 520px) and (min-width: 600px)");
+  const place = () => (mq.matches ? document.querySelector(".intro").append(els.challenge) : document.querySelector(".stage").prepend(els.challenge));
+  place();
+  mq.addEventListener?.("change", place);
 }
 
 // ── exam ──────────────────────────────────────────────────────────────
@@ -159,7 +176,7 @@ function choose(i) {
   els.live.textContent = ok ? `Correct. ${tag}.` : `Missed. Tile ${odd + 1} was ${tag}.`;
   st.i++;
   drawChart();
-  setTimeout(() => (st.i >= TOTAL ? finish() : showTrial()), ok ? 720 : 1250);
+  setTimeout(() => (st.i >= TOTAL ? finish() : showTrial()), ok ? 560 : 1000);
 }
 
 function drawChart() {
@@ -200,6 +217,9 @@ function finish() {
   renderResult(prev);
   els.exam.hidden = true;
   els.result.hidden = false;
+  document.body.classList.add("has-result");
+  // Back from the result returns to a fresh exam instead of leaving the site.
+  safeStore(() => history.pushState({ squint: "result" }, ""));
   window.scrollTo({ top: 0 });
   els.grade.focus({ preventScroll: true });
 }
@@ -248,9 +268,18 @@ function renderResult(prev) {
     b.textContent = label;
     els.rx.append(b, document.createTextNode(text), document.createElement("br"));
   };
-  line("Sharpest: ", `${sharpest.d.label.toLowerCase()}, ${val(sharpest.d, sharpest.v)} (20/20 sees ${val(sharpest.d, sharpest.d.ref)}).`);
-  line("Weakest: ", `${weakest.d.label.toLowerCase()}, ${val(weakest.d, weakest.v)} (20/20 sees ${val(weakest.d, weakest.d.ref)}).`);
-  line("Rx: ", RX[weakest.d.key]);
+  const atLimit = rel.every(({ d, v }) => v >= d.max * 0.999);
+  if (atLimit) {
+    line("Rx: ", "Every test reached the exam's largest difference. Try again closer to the screen, in better light.");
+  } else {
+    line("Sharpest: ", `${sharpest.d.label.toLowerCase()}, ${val(sharpest.d, sharpest.v)} (20/20 sees ${val(sharpest.d, sharpest.d.ref)}).`);
+    if (weakest.r > 1) {
+      line("Weakest: ", `${weakest.d.label.toLowerCase()}, ${val(weakest.d, weakest.v)} (20/20 sees ${val(weakest.d, weakest.d.ref)}).`);
+      line("Rx: ", RX[weakest.d.key]);
+    } else {
+      line("Rx: ", "None. Every test beat the 20/20 reference.");
+    }
+  }
 
   renderVersus(prev);
   updateShare();
@@ -273,7 +302,8 @@ function renderVersus(prev) {
     let txt = `You: ${gradeText(result.grade)}. ${who}: ${gradeText(rival.grade)}.`;
     if (rival.thresholds) {
       const wins = DIMS.filter((d) => result.thresholds[d.key] < rival.thresholds[d.key]).length;
-      txt += ` You saw finer detail on ${wins} of ${DIMS.length} tests.`;
+      const ties = DIMS.filter((d) => result.thresholds[d.key] === rival.thresholds[d.key]).length;
+      txt += ` You saw finer detail on ${wins} of ${DIMS.length} tests${ties ? ` (${ties} tied)` : ""}.`;
     }
     p.textContent = txt;
   } else if (prev && GRADES.some((g) => g.d === prev.d)) {
@@ -287,14 +317,14 @@ function renderVersus(prev) {
 function shareUrl() {
   const q = new URLSearchParams();
   for (const d of DIMS) q.set(d.code, String(result.thresholds[d.key]));
-  const name = els.patient.value.trim().slice(0, 24);
+  const name = cleanName(els.patient.value);
   if (name) q.set("n", name);
   return `${ORIGIN}/r/${slug(result.grade)}/?${q}`;
 }
 
 function shareText() {
   const sharp = DIMS.map((d) => ({ d, r: result.thresholds[d.key] / d.ref, v: result.thresholds[d.key] })).reduce((a, b) => (b.r < a.r ? b : a));
-  const fact = sharp.d.key === "color" ? `I can tell apart colours ΔE ${fmt(sharp.v)} apart`
+  const fact = sharp.d.key === "color" ? `I can spot a color shift of ΔE ${fmt(sharp.v)}`
     : sharp.d.key === "time" ? `I can see an animation ${fmt(sharp.v)} ms out of sync`
     : sharp.d.key === "tilt" ? `I can see a ${fmt(sharp.v)}° tilt`
     : sharp.d.key === "size" ? `I can see a ${fmt(sharp.v)}px font-size difference`
@@ -357,7 +387,7 @@ async function drawCard() {
   c.font = '500 15px "Plex Mono", monospace';
   stretch("normal");
   c.fillText("SQUINT OPTICAL · DESIGN ACUITY Rx", 84, 96);
-  const name = els.patient.value.trim().slice(0, 24) || "Anonymous";
+  const name = cleanName(els.patient.value) || "Anonymous";
   c.fillText(`PATIENT  ${name.toUpperCase()}`, 84, 122);
   c.textAlign = "right";
   c.fillText(els.date.textContent, W - 84, 96);
@@ -366,7 +396,7 @@ async function drawCard() {
   // grade
   c.fillStyle = P.ink;
   stretch("expanded");
-  c.font = '850 168px "Archivo", sans-serif';
+  c.font = `850 ${result.grade.d >= 100 ? 140 : 168}px "Archivo", sans-serif`;
   c.fillText(gradeText(result.grade), 76, 318);
   stretch("normal");
   c.fillStyle = P.red;
@@ -469,23 +499,34 @@ document.addEventListener("keydown", (e) => {
   const n = Number(e.key);
   if (n >= 1 && n <= 4) { e.preventDefault(); choose(n - 1); }
 });
-let rz = 0;
-addEventListener("resize", () => {
-  clearTimeout(rz);
-  rz = setTimeout(() => { if (st && st.cur && st.cur.d.key === "time" && !els.exam.hidden) startMotion(els.grid); }, 120);
-});
 els.patient.addEventListener("input", updateShare);
 els.shareCopy.addEventListener("click", copyLink);
 els.shareImg.addEventListener("click", saveImage);
 els.shareX.addEventListener("click", updateShare);
-els.retake.addEventListener("click", () => {
+function retake() {
+  document.body.classList.remove("has-result");
   els.result.hidden = true;
   els.exam.hidden = false;
   result = null;
   newExam();
   window.scrollTo({ top: 0 });
   els.grid.focus({ preventScroll: true });
+}
+els.retake.addEventListener("click", () => {
+  if (history.state && history.state.squint === "result") history.back();
+  else retake();
 });
+addEventListener("popstate", () => {
+  if (!els.result.hidden) retake();
+});
+// On phones the share buttons sit below the slip; a dock keeps them in reach
+// until the real buttons scroll into view.
+const dock = document.getElementById("dock");
+if (dock && "IntersectionObserver" in window) {
+  new IntersectionObserver(([e]) => dock.classList.toggle("is-away", e.isIntersecting)).observe(document.querySelector(".actions"));
+  document.getElementById("dock-x").addEventListener("click", () => { updateShare(); els.shareX.click(); });
+  document.getElementById("dock-copy").addEventListener("click", copyLink);
+}
 
 els.refRows.replaceChildren(
   ...DIMS.map((d) => {

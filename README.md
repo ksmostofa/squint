@@ -2,7 +2,7 @@
 
 **Live:** https://squint-exam.pages.dev
 
-Taste is the last moat. SQUINT measures it. It's a 90-second exam built like an optometrist's: each look shows four
+Taste is the last moat. SQUINT measures it. It's a two-minute exam built like an optometrist's: each look shows four
 real UI tiles, one of them off by a hair, and you pick the odd one. Six adaptive tests find the smallest
 difference you can actually see:
 
@@ -20,7 +20,7 @@ save it as an image, or send it as a challenge link that unfurls with your grade
 
 ## How it works
 
-- **Stimuli are drawn live in the DOM** with sub-pixel transforms and OKLab colour math. There are no images and no
+- **Stimuli are drawn live in the DOM** with sub-pixel transforms and OKLab color math. There are no images and no
   runtime dependencies: about 18 KB gzipped of first-party HTML, JS and CSS.
 - **QUEST** (Watson & Pelli, 1983): a Bayesian adaptive staircase per test. It keeps a posterior over log-threshold,
   uses a Weibull psychometric function for 4-alternative forced choice (γ = 0.25, δ = 0.03, β = 3), and picks each
@@ -51,7 +51,7 @@ node scripts/smoke.mjs https://squint-exam.pages.dev   # same checks against pro
 
 ```bash
 pnpm dlx wrangler@4 login                                   # once
-pnpm dlx wrangler@4 pages project create squint-exam --production-branch main   # once
+pnpm dlx wrangler@4 pages project create squint-exam --production-branch main --force   # once; --force keeps it on classic Pages (pages.dev) instead of Wrangler's Workers migration
 pnpm deploy                                                 # build + upload dist/ to production
 pnpm build && pnpm dlx wrangler@4 pages deploy dist --project-name squint-exam --branch <feature>   # preview URL
 ```

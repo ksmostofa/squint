@@ -5,20 +5,20 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <!--META-->
 <title>SQUINT — an eye exam for taste</title>
-<meta name="description" content="A 90-second eye exam for design taste. Find the tile that's off; SQUINT measures the smallest misalignment, colour shift and timing error you can actually see.">
+<meta name="description" content="A two-minute eye exam for design taste. Find the tile that's off; SQUINT measures the smallest misalignment, color shift and timing error you can actually see.">
 <link rel="canonical" href="https://squint-exam.pages.dev/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SQUINT">
 <meta property="og:url" content="https://squint-exam.pages.dev/">
 <meta property="og:title" content="SQUINT — an eye exam for taste">
-<meta property="og:description" content="Taste is the last moat. Get your eyes checked: 90 seconds, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
+<meta property="og:description" content="Taste is the last moat. Get your eyes checked: two minutes, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
 <meta property="og:image" content="https://squint-exam.pages.dev/og/default.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="SQUINT: an eye chart made of UI. Design acuity exam.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SQUINT — an eye exam for taste">
-<meta name="twitter:description" content="Taste is the last moat. Get your eyes checked: 90 seconds, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
+<meta name="twitter:description" content="Taste is the last moat. Get your eyes checked: two minutes, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
 <meta name="twitter:image" content="https://squint-exam.pages.dev/og/default.png">
 <meta name="twitter:image:alt" content="SQUINT: an eye chart made of UI. Design acuity exam.">
 <!--/META-->
@@ -43,7 +43,7 @@
 <main>
   <section class="exam" id="exam" aria-labelledby="h1">
     <div class="intro">
-      <p class="kicker mono">Form SQ-36 · 90 seconds · no sign-up</p>
+      <p class="kicker mono">Form SQ-36 · 2 minutes · no sign-up</p>
       <h1 id="h1">Taste is the last moat. <span>Get your eyes checked.</span></h1>
       <p class="lede">Each look shows four tiles. One is off by a hair. Pick it. SQUINT adapts after every answer and measures the smallest difference you can actually see, in pixels, ΔE and milliseconds.</p>
       <div class="chart" id="chart" aria-hidden="true"></div>
@@ -57,10 +57,10 @@
       </div>
       <div class="ticks" id="ticks" aria-hidden="true"></div>
       <div class="grid" id="grid" role="group" aria-label="Choose the odd one out" tabindex="-1">
-        <button class="tile" type="button" data-i="0" aria-label="Tile 1"><span class="stim"></span><span class="tile-key mono">1</span><span class="tile-tag mono"></span></button>
-        <button class="tile" type="button" data-i="1" aria-label="Tile 2"><span class="stim"></span><span class="tile-key mono">2</span><span class="tile-tag mono"></span></button>
-        <button class="tile" type="button" data-i="2" aria-label="Tile 3"><span class="stim"></span><span class="tile-key mono">3</span><span class="tile-tag mono"></span></button>
-        <button class="tile" type="button" data-i="3" aria-label="Tile 4"><span class="stim"></span><span class="tile-key mono">4</span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="0"><span class="sr-only">Tile </span><span class="tile-key mono">1</span><span class="stim"></span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="1"><span class="sr-only">Tile </span><span class="tile-key mono">2</span><span class="stim"></span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="2"><span class="sr-only">Tile </span><span class="tile-key mono">3</span><span class="stim"></span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="3"><span class="sr-only">Tile </span><span class="tile-key mono">4</span><span class="stim"></span><span class="tile-tag mono"></span></button>
       </div>
       <p class="hint mono">Tap the odd one out · keys 1–4 · guessing is fine</p>
       <p class="sr-only" aria-live="polite" id="live"></p>
@@ -99,8 +99,12 @@
           <button class="btn" type="button" id="share-img">Save the slip as an image</button>
           <button class="btn btn-quiet" type="button" id="retake">Retake the exam</button>
         </div>
-        <p class="side-note">Your link unfurls with your grade. Whoever opens it gets the same exam and a side-by-side against your slip.</p>
+        <p class="side-note">Your link unfurls with your grade. Whoever opens it takes the exam and gets a side-by-side against your slip.</p>
       </div>
+    </div>
+    <div class="dock is-away" id="dock" aria-hidden="true">
+      <button class="btn btn-ink" type="button" id="dock-x" tabindex="-1">Post on X</button>
+      <button class="btn" type="button" id="dock-copy" tabindex="-1">Copy link</button>
     </div>
   </section>
 
@@ -119,8 +123,8 @@
           <tbody id="ref-rows"></tbody>
         </table>
         <p class="small">Your grade is the geometric mean of your six thresholds divided by these references, mapped onto Snellen lines. A grade of 20/10 means you see differences half the reference size. These references are SQUINT's own convention, not clinical norms. No population data is invented.</p>
-        <p class="small"><strong>Caveats.</strong> Screens differ. Display density, brightness, colour profile, refresh rate and how far you sit all move the number, so your slip records your pixel ratio. Colour rounds vary lightness as well as hue, but colour-vision differences will still show up there. This is a game with a real method, not a medical test.</p>
-        <p class="small"><strong>Privacy.</strong> Everything runs in your browser. There are no accounts, cookies or analytics, and nothing is sent anywhere. Your results live in the link you choose to share.</p>
+        <p class="small"><strong>Caveats.</strong> Screens differ. Display density, brightness, color profile, refresh rate and how far you sit all move the number, so your slip records your pixel ratio. Color rounds vary lightness as well as hue, but color-vision differences will still show up there. This is a game with a real method, not a medical test.</p>
+        <p class="small"><strong>Privacy.</strong> The exam runs entirely in your browser: no accounts, cookies or analytics, and the page never sends your answers anywhere. Your last grade is kept in this browser's local storage so retakes can compare. A name you add travels only inside the link you choose to share.</p>
       </div>
     </div>
   </section>
