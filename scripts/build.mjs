@@ -17,7 +17,7 @@ for (const g of GRADES) {
   const s = slug(g);
   const url = `${ORIGIN}/r/${s}/`;
   const title = `Design acuity 20/${g.d}: ${g.title} · SQUINT`;
-  const desc = `Someone's design eyesight measured 20/${g.d}. ${g.blurb} Can you see what they saw? 90-second exam, no sign-up.`;
+  const desc = `Someone's design eyesight measured 20/${g.d}. ${g.blurb} Can you see what they saw? Two-minute exam, no sign-up.`;
   const img = `${ORIGIN}/og/${s}.png`;
   const alt = `A SQUINT eye-exam slip reading 20/${g.d}, ${g.title}.`;
   const meta = `<title>${esc(title)}</title>

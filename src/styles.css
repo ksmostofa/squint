@@ -128,15 +128,15 @@ h1 span { display: block; color: var(--red); }
 .tile {
   position: relative; aspect-ratio: 1 / 1; border: 1px solid var(--rule); border-radius: var(--r);
   background: var(--tile); color: var(--ink); padding: 0; cursor: pointer; overflow: hidden;
-  display: grid; place-items: center; font: inherit;
-  transition: border-color .15s ease, transform .15s ease, opacity .25s ease;
+  display: grid; place-items: center; font: inherit; container-type: inline-size;
+  transition: border-color .15s ease, transform .15s ease;
   -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
 @media (hover: hover) { .tile:hover { border-color: var(--ink-2); } }
 .tile:active { transform: scale(0.985); }
-.tile-key { position: absolute; left: 10px; top: 8px; font-size: 11px; color: var(--muted); opacity: .8; }
+.tile-key { position: absolute; left: 10px; top: 8px; font-size: 11px; color: var(--muted); }
 .tile-tag {
-  position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 12px; font-weight: 600;
+  position: absolute; left: 0; right: 0; bottom: 20px; text-align: center; font-size: 12px; font-weight: 600; white-space: nowrap;
   opacity: 0; transform: translateY(4px); transition: opacity .18s ease, transform .18s ease;
 }
 .stim { width: 100%; height: 100%; display: grid; place-items: center; pointer-events: none; }
@@ -176,7 +176,7 @@ h1 span { display: block; color: var(--red); }
 /* ── stimuli ─────────────────────────────────────────────── */
 .s-btn {
   width: 72%; height: 46px; border-radius: 10px; background: var(--ink); color: var(--on-ink);
-  display: grid; place-items: center; font-weight: 600; font-size: 15px; font-stretch: 100%; letter-spacing: 0;
+  display: grid; place-items: center; font-weight: 600; font-size: clamp(11px, 11cqi, 15px); font-stretch: 100%; letter-spacing: 0;
 }
 .s-btn-label { display: block; white-space: nowrap; }
 .s-row { display: flex; align-items: center; }
@@ -236,7 +236,8 @@ h1 span { display: block; color: var(--red); }
 .vs-cell { font-family: var(--mono); font-size: 12px; color: var(--muted); }
 .slip-rx { font-size: 13px; line-height: 1.55; margin: 14px 0 0; color: var(--ink-2); }
 .slip-rx b { color: var(--ink); }
-.slip-foot { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 16px; padding-top: 10px; border-top: 1px dashed var(--rule); letter-spacing: .04em; }
+.slip-foot span { white-space: nowrap; }
+.slip-foot { display: flex; flex-wrap: wrap; gap: 4px 16px; justify-content: space-between; font-size: 10.5px; color: var(--muted); margin-top: 16px; padding-top: 10px; border-top: 1px dashed var(--rule); letter-spacing: .04em; }
 
 .side { display: grid; gap: 18px; align-content: start; }
 .actions { display: grid; gap: 10px; }
@@ -278,6 +279,8 @@ h1 span { display: block; color: var(--red); }
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+.dock { display: none; }
+
 /* ── responsive ──────────────────────────────────────────── */
 @media (max-width: 900px) {
   .exam { grid-template-columns: 1fr; gap: 18px; padding-top: 16px; }
@@ -285,6 +288,14 @@ h1 span { display: block; color: var(--red); }
   .chart { display: none; }
   .result-inner { grid-template-columns: 1fr; }
   .method-cols { grid-template-columns: 1fr; }
+  /* keep all four tiles above the fold, with room for browser chrome */
+  .grid { max-width: max(260px, calc(100svh - 360px)); margin-inline: auto; }
+  body.has-result .dock:not(.is-away) {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 15;
+    padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--paper) 92%, transparent);
+    border-top: 1px solid var(--rule); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  }
+  body.has-result .dock .btn { min-height: 44px; }
 }
 @media (max-width: 560px) {
   .top { padding-top: 14px; }
@@ -292,10 +303,24 @@ h1 span { display: block; color: var(--red); }
   .kicker { margin-bottom: 8px; font-size: 11px; }
   h1 { font-size: 29px; }
   .lede { display: none; }
-  .tile-tag { font-size: 11px; bottom: 7px; }
-  .s-btn { height: 42px; font-size: 14px; }
+  .tile-tag { font-size: 10.5px; }
+  /* on a challenge link the banner carries the headline */
+  body.has-rival .intro { display: none; }
+  .grid { max-width: max(250px, calc(100svh - 290px)); }
+  body.has-rival .grid { max-width: max(250px, calc(100svh - 250px)); }
+  .s-btn { height: 42px; }
   .s-ico { width: 26px; height: 26px; border-radius: 7px; }
   .s-card { padding: 9px; gap: 6px; }
+}
+/* phones in landscape: put the headline beside the tiles */
+@media (max-height: 520px) and (min-width: 600px) {
+  .exam { grid-template-columns: minmax(0, 1fr) auto; gap: 28px; padding-top: 12px; padding-bottom: 16px; }
+  h1 { font-size: 30px; }
+  .lede, .chart { display: none; }
+  body.has-rival .intro { display: block; }
+  .stage { width: max(220px, calc(100svh - 150px)); }
+  .grid { max-width: none; }
+  .challenge { font-size: 14px; margin: 18px 0 0; max-width: 46ch; }
 }
 @media (prefers-reduced-motion: reduce) {
   .slip { animation: none; }
