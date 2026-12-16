@@ -46,4 +46,4 @@ _Session: 2026-12-16. Living tracker: discoveries, decisions, milestones, QA._
   - P1 404 page had no CTA on phones → fixed.
   - P1 feedback tag overlapping crop marks at 320px → repositioned.
   - P2: colour delta now never gamut-clipped (label = drawn difference); name sanitising (bidi, zero-width, emoji-safe truncation); tie wording; miss-fade carry-over; mobile share dock; slip footer wrap; 3-digit canvas grade; removed invalid Permissions-Policy token; "90 seconds" → "2 minutes"; color spelling; "tell apart … apart" copy; privacy copy now mentions localStorage; Rx when every test beats the reference or hits the limit; tile-number contrast; tile accessible names; resize overshoot; Back from result → fresh exam.
-- QA passes confirmed: Lighthouse mobile 100/100/100/100, first stimulus ≈0.58 s, 142 KB transferred, 0 long tasks.
+- Post-fix production: smoke suite passes; Lighthouse mobile 100/100/100/100 (FCP 1.0 s, LCP 1.5 s, TBT 0 ms, CLS 0). QA pre-fix: first stimulus ≈0.58 s, 142 KB transferred, 0 long tasks.
