@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>og</title>
+<style>
+@font-face { font-family: "Archivo"; src: url("../src/fonts/archivo.woff2") format("woff2"); font-weight: 100 900; font-stretch: 62% 125%; }
+@font-face { font-family: "Plex Mono"; src: url("../src/fonts/plexmono-500.woff2") format("woff2"); font-weight: 500; }
+@font-face { font-family: "Plex Mono"; src: url("../src/fonts/plexmono-600.woff2") format("woff2"); font-weight: 600; }
+:root { --paper:#f3f0e8; --tile:#fbfaf6; --ink:#161513; --ink2:#3a3833; --muted:#6e6a60; --rule:#d6d0c2; --red:#c8321b; --track:#e3ded1; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); font-family: "Archivo", sans-serif; }
+.frame { position: absolute; inset: 0; padding: 64px 72px; display: grid; grid-template-columns: 1fr 380px; gap: 56px; }
+.mono { font-family: "Plex Mono", monospace; }
+.kick { font-size: 18px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; font-weight: 500; }
+.word { font-weight: 850; font-stretch: 125%; letter-spacing: .04em; font-size: 26px; }
+.head { display: flex; align-items: baseline; gap: 18px; }
+.big { font-weight: 850; font-stretch: 120%; letter-spacing: -0.035em; font-size: 210px; line-height: .86; margin-top: 46px; }
+.title { font-weight: 760; font-stretch: 108%; font-size: 52px; color: var(--red); margin-top: 20px; letter-spacing: -0.01em; }
+.sub { font-size: 30px; color: var(--ink2); margin-top: 12px; font-weight: 450; }
+.foot { position: absolute; left: 72px; bottom: 56px; font-size: 20px; color: var(--ink); font-weight: 600; }
+.h1 { font-weight: 850; font-stretch: 112%; font-size: 76px; line-height: .95; letter-spacing: -0.03em; margin-top: 40px; }
+.h1 span { display: block; color: var(--red); }
+.chart { display: grid; justify-items: center; align-content: center; gap: 14px; }
+.ln { display: flex; gap: .38em; font-weight: 820; line-height: 1; color: var(--rule); position: relative; }
+.ln.on { color: var(--ink); }
+.ln.hl::after { content: ""; position: absolute; left: -12px; right: -12px; bottom: -8px; height: 4px; background: var(--red); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-content: center; }
+.t { aspect-ratio: 1; background: var(--tile); border: 1.5px solid var(--rule); border-radius: 16px; display: grid; place-items: center; position: relative; }
+.t.odd { border-color: var(--red); box-shadow: inset 0 0 0 1.5px var(--red); }
+.b { width: 72%; height: 44px; border-radius: 10px; background: var(--ink); color: var(--paper); display: grid; place-items: center; font-weight: 600; font-size: 17px; }
+.tag { position: absolute; bottom: 12px; left: 0; right: 0; text-align: center; color: var(--red); font: 600 14px "Plex Mono", monospace; }
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="frame" id="grade-frame">
+  <div>
+    <div class="head"><span class="word">SQUINT</span><span class="kick mono">Design acuity exam</span></div>
+    <div class="big" id="g">20/20</div>
+    <div class="title" id="t">Perfect vision</div>
+    <div class="sub">Can you see what they saw?</div>
+  </div>
+  <div class="chart" id="chart"></div>
+  <div class="foot mono">Get your eyes checked → squint-exam.pages.dev</div>
+</div>
+
+<div class="frame hidden" id="default-frame">
+  <div>
+    <div class="head"><span class="word">SQUINT</span><span class="kick mono">Design acuity exam</span></div>
+    <div class="h1">An eye exam for taste.<span>Get yours checked.</span></div>
+    <div class="sub" style="margin-top:26px">90 seconds · measured in px, ΔE and ms</div>
+  </div>
+  <div class="tiles">
+    <div class="t"><span class="b">Continue</span></div>
+    <div class="t"><span class="b">Continue</span></div>
+    <div class="t odd"><span class="b"><span style="transform:translateX(1.6px)">Continue</span></span><span class="tag">← 0.8 px off-center</span></div>
+    <div class="t"><span class="b">Continue</span></div>
+  </div>
+  <div class="foot mono">squint-exam.pages.dev</div>
+</div>
+
+<script type="module">
+import { GRADES } from "../src/grades.js";
+const key = new URLSearchParams(location.search).get("k") || "default";
+const letters = ["E", "FP", "TOZ", "LPED", "PECFD", "EDFCZP", "FELOPZD"];
+const sizes = [92, 70, 54, 42, 33, 26, 20];
+if (key === "default") {
+  document.getElementById("grade-frame").classList.add("hidden");
+  document.getElementById("default-frame").classList.remove("hidden");
+} else {
+  const g = GRADES.find((x) => `20-${x.d}` === key) || GRADES[3];
+  document.getElementById("g").textContent = `20/${g.d}`;
+  document.getElementById("t").textContent = g.title;
+  // highlight a chart line: sharper grades sit lower on the chart
+  const idx = GRADES.indexOf(g);
+  const line = Math.round((1 - idx / (GRADES.length - 1)) * (letters.length - 1));
+  const chart = document.getElementById("chart");
+  letters.forEach((l, i) => {
+    const d = document.createElement("div");
+    d.className = "ln" + (i <= line ? " on" : "") + (i === line ? " hl" : "");
+    d.style.fontSize = sizes[i] + "px";
+    for (const ch of l) { const s = document.createElement("span"); s.textContent = ch; d.append(s); }
+    chart.append(d);
+  });
+}
+document.fonts.ready.then(() => document.body.setAttribute("data-ready", "1"));
+</script>
+</body>
+</html>

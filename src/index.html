@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!--META-->
+<title>SQUINT — an eye exam for taste</title>
+<meta name="description" content="A 90-second eye exam for design taste. Find the tile that's off; SQUINT measures the smallest misalignment, colour shift and timing error you can actually see.">
+<link rel="canonical" href="https://squint-exam.pages.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SQUINT">
+<meta property="og:url" content="https://squint-exam.pages.dev/">
+<meta property="og:title" content="SQUINT — an eye exam for taste">
+<meta property="og:description" content="Taste is the last moat. Get your eyes checked: 90 seconds, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
+<meta property="og:image" content="https://squint-exam.pages.dev/og/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SQUINT: an eye chart made of UI. Design acuity exam.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQUINT — an eye exam for taste">
+<meta name="twitter:description" content="Taste is the last moat. Get your eyes checked: 90 seconds, 36 looks, a real measurement in pixels, ΔE and milliseconds.">
+<meta name="twitter:image" content="https://squint-exam.pages.dev/og/default.png">
+<meta name="twitter:image:alt" content="SQUINT: an eye chart made of UI. Design acuity exam.">
+<!--/META-->
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#F3F0E8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/plexmono-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#grid">Skip to the exam</a>
+<header class="top">
+  <a class="wordmark" href="/" aria-label="SQUINT home">SQUINT</a>
+  <span class="top-sub mono">Design acuity exam</span>
+  <a class="top-link mono" href="#method">Method</a>
+</header>
+
+<main>
+  <section class="exam" id="exam" aria-labelledby="h1">
+    <div class="intro">
+      <p class="kicker mono">Form SQ-36 · 90 seconds · no sign-up</p>
+      <h1 id="h1">Taste is the last moat. <span>Get your eyes checked.</span></h1>
+      <p class="lede">Each look shows four tiles. One is off by a hair. Pick it. SQUINT adapts after every answer and measures the smallest difference you can actually see, in pixels, ΔE and milliseconds.</p>
+      <div class="chart" id="chart" aria-hidden="true"></div>
+    </div>
+
+    <div class="stage">
+      <div class="challenge" id="challenge" hidden></div>
+      <div class="prompt-row">
+        <p class="prompt" id="prompt">Which label is off-center?</p>
+        <span class="count mono" id="count">1/36</span>
+      </div>
+      <div class="ticks" id="ticks" aria-hidden="true"></div>
+      <div class="grid" id="grid" role="group" aria-label="Choose the odd one out" tabindex="-1">
+        <button class="tile" type="button" data-i="0" aria-label="Tile 1"><span class="stim"></span><span class="tile-key mono">1</span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="1" aria-label="Tile 2"><span class="stim"></span><span class="tile-key mono">2</span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="2" aria-label="Tile 3"><span class="stim"></span><span class="tile-key mono">3</span><span class="tile-tag mono"></span></button>
+        <button class="tile" type="button" data-i="3" aria-label="Tile 4"><span class="stim"></span><span class="tile-key mono">4</span><span class="tile-tag mono"></span></button>
+      </div>
+      <p class="hint mono">Tap the odd one out · keys 1–4 · guessing is fine</p>
+      <p class="sr-only" aria-live="polite" id="live"></p>
+    </div>
+  </section>
+
+  <section class="result" id="result" hidden aria-labelledby="grade">
+    <div class="result-inner">
+      <article class="slip" id="slip">
+        <header class="slip-head mono"><span>SQUINT OPTICAL · Rx</span><span id="slip-date"></span></header>
+        <div class="slip-meta mono">
+          <label for="patient">Patient</label>
+          <input id="patient" maxlength="24" placeholder="Anonymous" autocomplete="off" spellcheck="false">
+          <span class="slip-dpr" id="slip-dpr"></span>
+        </div>
+        <div class="slip-grade">
+          <span class="mono slip-label">Design acuity</span>
+          <strong class="grade" id="grade" tabindex="-1">20/20</strong>
+          <span class="grade-title" id="grade-title"></span>
+          <p class="grade-blurb" id="grade-blurb"></p>
+        </div>
+        <table class="slip-rows">
+          <caption class="sr-only">Your thresholds by dimension</caption>
+          <thead class="mono"><tr><th scope="col">Test</th><th scope="col">You see</th><th scope="col"><span class="sr-only">Compared with the 20/20 reference</span></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <p class="slip-rx mono" id="rx"></p>
+        <footer class="slip-foot mono"><span>squint-exam.pages.dev</span><span>QUEST · 36 trials</span></footer>
+      </article>
+
+      <div class="side">
+        <div class="versus" id="versus" hidden></div>
+        <div class="actions">
+          <a class="btn btn-ink" id="share-x" href="#" target="_blank" rel="noopener">Post your result on X</a>
+          <button class="btn" type="button" id="share-copy">Copy challenge link</button>
+          <button class="btn" type="button" id="share-img">Save the slip as an image</button>
+          <button class="btn btn-quiet" type="button" id="retake">Retake the exam</button>
+        </div>
+        <p class="side-note">Your link unfurls with your grade. Whoever opens it gets the same exam and a side-by-side against your slip.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="method" id="method" aria-labelledby="method-h">
+    <h2 id="method-h">How the exam works</h2>
+    <div class="method-cols">
+      <div>
+        <p><strong>It measures, it doesn't quiz.</strong> Every tile is real UI drawn live in your browser with sub-pixel transforms. There are no screenshots and no right-or-wrong design opinions. Exactly one tile differs, by an amount the exam chooses.</p>
+        <p><strong>It adapts like an optometrist.</strong> Each test runs <a href="https://doi.org/10.3758/BF03202828" rel="noopener">QUEST</a> (Watson &amp; Pelli, 1983), a Bayesian staircase. After every answer it updates a probability distribution over your threshold and picks the next difference to show. Answer right and it gets subtler; miss and it backs off.</p>
+        <p><strong>Your number is a real threshold:</strong> the difference you'd spot about 70% of the time in a four-way choice. Pure guessing scores 25%, so lucky streaks get averaged out.</p>
+      </div>
+      <div>
+        <table class="ref-table">
+          <caption>The reference standard: what 20/20 means</caption>
+          <thead><tr><th scope="col">Test</th><th scope="col">20/20 sees</th></tr></thead>
+          <tbody id="ref-rows"></tbody>
+        </table>
+        <p class="small">Your grade is the geometric mean of your six thresholds divided by these references, mapped onto Snellen lines. A grade of 20/10 means you see differences half the reference size. These references are SQUINT's own convention, not clinical norms. No population data is invented.</p>
+        <p class="small"><strong>Caveats.</strong> Screens differ. Display density, brightness, colour profile, refresh rate and how far you sit all move the number, so your slip records your pixel ratio. Colour rounds vary lightness as well as hue, but colour-vision differences will still show up there. This is a game with a real method, not a medical test.</p>
+        <p class="small"><strong>Privacy.</strong> Everything runs in your browser. There are no accounts, cookies or analytics, and nothing is sent anywhere. Your results live in the link you choose to share.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot mono">
+  <span>SQUINT · built with nothing but the DOM</span>
+  <a href="https://github.com/ksmostofa/squint" rel="noopener">Source on GitHub</a>
+</footer>
+</body>
+</html>
